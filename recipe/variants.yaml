@@ -1,0 +1,14 @@
+python:
+  - 3.11.* *_cp311
+  - 3.12.* *_cp312
+  - 3.13.* *_cp313
+  - 3.14.* *_cp314
+  - 3.15.* *_cp315
+
+c_compiler:
+  - if: win
+    then: vs2022
+fortran_compiler:
+  - if: win
+    then: ifx
+    else: gfortran

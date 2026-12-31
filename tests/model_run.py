@@ -1,7 +1,6 @@
 """Run a reference model with PITLAKQ and compare its results."""
 
 import os
-import platform
 import shutil
 import subprocess
 import sys
@@ -15,9 +14,6 @@ from build_phreeqc import PROGRAM
 MODELS = Path(__file__).parent / "reference" / "models"
 RESULTS = MODELS.parent / "results"
 
-# Same version as `build_phreeqc.py`, so that ARM Macs do not need to compile it
-ARM_MAC_PHREEQC = Path(__file__).resolve().parents[1] / "resources" / "phreeqc"
-
 RUN = """
 import sys
 from pitlakq.metamodel.configuration.getconfig import get_config
@@ -26,13 +22,6 @@ name, phreeqc = sys.argv[1:]
 get_config(name).phreeqc_exe_original = phreeqc
 run(name)
 """
-
-
-def find_phreeqc() -> Path:
-    """Return the PHREEQC program for this machine."""
-    if sys.platform == "darwin" and platform.machine() == "arm64":
-        return ARM_MAC_PHREEQC
-    return PROGRAM
 
 
 class NoToleranceError(Exception):
@@ -57,7 +46,7 @@ def run_model(name: str, work_dir: Path) -> Path:
     (work_dir / ".pitlakq").write_text(config, encoding="utf-8")
     # PITLAKQ keeps its configuration in a global variable.
     result = subprocess.run(
-        [sys.executable, "-c", RUN, name, str(find_phreeqc())],
+        [sys.executable, "-c", RUN, name, str(PROGRAM)],
         cwd=work_dir,
         env=os.environ | {"PITLAKQHOME": str(work_dir), "PYTHONUTF8": "1"},
         stdout=subprocess.PIPE,

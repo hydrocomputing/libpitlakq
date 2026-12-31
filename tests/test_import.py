@@ -41,3 +41,10 @@ def test_import_without_compiler_on_path():
         text=True,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="only Windows uses ifx")
+def test_compiled_with_ifx():
+    from libpitlakq import w2_fortran
+
+    assert b"libifcoremd.dll" in Path(w2_fortran.__file__).read_bytes().lower()
