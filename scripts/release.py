@@ -131,14 +131,25 @@ def check_release(tag: str) -> int:
     check_untagged(tag)
     check_changelog(tag.removeprefix("v"))
     run("pixi", "lock", "--check")
-    return find_run(git("rev-parse", "HEAD"))
+    commit = git("rev-parse", "HEAD")
+    check_main(commit)
+    return find_run(commit)
+
+
+def check_main(commit: str) -> None:
+    """Refuse a commit that is not the newest one of `main` on GitHub."""
+    path = f"repos/{github_repository()}/commits/main"
+    if output("gh", "api", path, "--jq", ".sha") != commit:
+        raise ReleaseError(f"{commit} is not the newest commit of `main` on GitHub")
 
 
 def find_run(commit: str) -> int:
-    """Return the newest successful run of the package workflow for a commit."""
+    """Return the newest successful run started by hand for a commit."""
     text = output(
         *("gh", "run", "list", "--repo", github_repository()),
         *("--workflow", WORKFLOW, "--commit", commit, "--status", "success"),
+        # For a pull request, GitHub builds a merge with `main`, not this commit.
+        *("--event", "workflow_dispatch"),
         *("--json", "databaseId,headSha"),
     )
     for found in json.loads(text):
@@ -241,6 +252,7 @@ def upload(kind: str) -> None:
     else:
         names = [*DIST.rglob("*.conda")]
         command = ["rattler-build", "upload", "anaconda", "--owner", "hydrocomputing"]
+        command.append("--skip-existing")
     if not names:
         raise ReleaseError(f"no packages in {DIST}")
     run(*command, *map(str, sorted(names)))

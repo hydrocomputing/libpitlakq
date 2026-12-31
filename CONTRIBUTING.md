@@ -81,8 +81,14 @@ If `release` stops before it creates the tag, fix the cause and start it again. 
 upload fails, do not start it again but repeat the upload with `pixi run upload-pypi` or
 `pixi run upload-conda`.
 
-If GitHub has no Intel Mac, the release only shows a warning. You can build the missing
-conda packages on an Intel Mac with `pixi run build-conda` and upload them later.
+If GitHub has no Intel Mac, the release only shows a warning. You can add the missing
+conda packages later. Check out the tag on an Intel Mac, set `ANACONDA_API_KEY`, and run:
+
+```sh
+pixi run build-conda
+pixi run -e conda rattler-build upload anaconda --owner hydrocomputing \
+    --skip-existing dist/conda/osx-64/*.conda
+```
 
 An uploaded version cannot be replaced. Yank it and correct the mistake with a new
 version. Never move a tag.

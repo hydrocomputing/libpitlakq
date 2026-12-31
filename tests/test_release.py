@@ -103,3 +103,54 @@ def test_no_successful_run_for_commit_stops(monkeypatch):
     monkeypatch.setattr(release, "github_repository", lambda: "owner/name")
     with pytest.raises(ReleaseError, match="no successful run"):
         find_run("abc")
+
+
+def test_run_of_pull_request_is_not_used(monkeypatch):
+    # GitHub builds pull requests from a merge with `main`, not from their commit.
+    calls = []
+    monkeypatch.setattr(release, "output", lambda *args: calls.append(args) or "[]")
+    monkeypatch.setattr(release, "github_repository", lambda: "owner/name")
+    with pytest.raises(ReleaseError):
+        find_run("abc")
+    options = calls[0]
+    assert options[options.index("--event") + 1] == "workflow_dispatch"
+
+
+def test_commit_that_is_not_main_stops(monkeypatch):
+    monkeypatch.setattr(release, "output", lambda *args: "other")
+    monkeypatch.setattr(release, "github_repository", lambda: "owner/name")
+    with pytest.raises(ReleaseError, match="not the newest commit of `main`"):
+        release.check_main("abc")
+
+
+def test_newest_commit_of_main_passes(monkeypatch):
+    monkeypatch.setattr(release, "output", lambda *args: "abc")
+    monkeypatch.setattr(release, "github_repository", lambda: "owner/name")
+    release.check_main("abc")
+
+
+def test_release_check_includes_main(monkeypatch):
+    def stop(commit):
+        raise ReleaseError(f"checked {commit}")
+
+    monkeypatch.setattr(release, "check_main", stop, raising=False)
+    monkeypatch.setattr(release, "git", lambda *args: "abc")
+    monkeypatch.setattr(release, "run", lambda *args: None)
+    monkeypatch.setattr(release, "find_run", lambda commit: 7)
+    for name in ["check_clean", "check_untagged", "check_changelog"]:
+        monkeypatch.setattr(release, name, lambda *args: None)
+    with pytest.raises(ReleaseError, match="checked abc"):
+        release.check_release("v0.3.0")
+
+
+@pytest.mark.parametrize(
+    ("kind", "option"), [("conda", "--skip-existing"), ("pypi", "--check-url")]
+)
+def test_repeated_upload_skips_existing_files(monkeypatch, tmp_path, kind, option):
+    for name in ["libpitlakq-0.3.0.conda", "libpitlakq-0.3.0.whl"]:
+        (tmp_path / name).touch()
+    calls = []
+    monkeypatch.setattr(release, "DIST", tmp_path)
+    monkeypatch.setattr(release, "run", lambda *args: calls.append(args))
+    release.upload(kind)
+    assert option in calls[0]
