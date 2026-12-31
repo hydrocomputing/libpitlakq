@@ -28,6 +28,7 @@ GitHub Actions has these workflows:
 | macOS | pull requests, `main` | The same on an ARM Mac |
 | Packages | by hand, and for pull requests that change the packaging | All packages of a release |
 | Reference results | by hand | New reference results |
+| Compare compilers | by hand | Differences to the reference results with gfortran and ifx on Linux |
 
 ## Reference models
 

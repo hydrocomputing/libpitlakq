@@ -53,6 +53,19 @@ cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall 
 description = "Compile the Fortran code and install the package"
 default-environment = "test"
 
+# Comparison of the compilers. Both are installed, so the task selects ifx.
+[tool.pixi.feature.ifx]
+platforms = ["linux-64"]
+
+[tool.pixi.feature.ifx.dependencies]
+ifx_linux-64 = ">=2026"
+intel-fortran-rt = ">=2026"
+
+[tool.pixi.feature.ifx.tasks.install-ifx]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/ifx"
+env = { FC = "ifx" }
+description = "Compile the Fortran code with ifx on Linux and install the package"
+
 # Trusted old version for the reference results
 [tool.pixi.feature.reference]
 channels = ["hydrocomputing"]
@@ -120,6 +133,11 @@ default-environment = "test"
 cmd = "pytest -n 2 -rs --cov --cov-report=term-missing"
 description = "Run the tests with branch coverage"
 depends-on = ["install", "install-pitlakq", "build-phreeqc"]
+default-environment = "test"
+
+[tool.pixi.feature.model.tasks.show-differences]
+cmd = "pytest -n 2 -rA tests/test_reference.py"
+description = "Show the differences of the installed package to the reference results"
 default-environment = "test"
 
 # Oldest and newest supported Python version, keep in line with `requires-python`
@@ -256,6 +274,7 @@ default = { solve-group = "default" }
 test = { features = ["compile", "model", "test"], solve-group = "default" }
 test-py311 = { features = ["compile", "model", "test", "py311"], no-default-feature = true }
 test-py315 = { features = ["compile", "model", "test", "py315"], no-default-feature = true }
+test-ifx = { features = ["compile", "model", "test", "ifx"], solve-group = "default" }
 reference = { features = ["model", "reference"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
