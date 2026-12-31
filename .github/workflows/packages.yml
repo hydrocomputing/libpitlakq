@@ -24,8 +24,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
+        os: [ubuntu-latest, windows-latest]
         python: [cp311, cp312, cp313, cp314, cp315]
+        # One job for each kind of Mac, because GitHub has few of them.
+        include:
+          - os: macos-latest
+            python: cp3*
+          - os: macos-15-intel
+            python: cp3*
     runs-on: ${{ matrix.os }}
     # GitHub does not always have an Intel Mac.
     continue-on-error: ${{ matrix.os == 'macos-15-intel' }}
@@ -42,7 +48,7 @@ jobs:
           CIBW_BUILD: ${{ matrix.python }}-*
       - uses: actions/upload-artifact@v7
         with:
-          name: wheels-${{ matrix.os }}-${{ matrix.python }}
+          name: wheels-${{ matrix.os }}${{ matrix.python != 'cp3*' && format('-{0}', matrix.python) || '' }}
           path: dist/wheels/*.whl
           if-no-files-found: error
 

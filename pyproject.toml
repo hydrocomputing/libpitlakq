@@ -217,6 +217,10 @@ ifx_win-64 = ">=2026"
 cmd = "cibuildwheel --output-dir dist/wheels"
 description = "Build and test the wheels for this platform"
 
+# Without this, Windows wheels contain an import library (.lib).
+[tool.meson-python.args]
+install = ["--tags=runtime,python-runtime"]
+
 [tool.cibuildwheel]
 build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp315-*"]
 skip = ["*-musllinux_*"]

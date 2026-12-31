@@ -33,10 +33,11 @@ def test_uses_installed_package():
 
 # Tells which DLL is missing, because the message of Windows does not.
 IMPORT = """
-import ctypes, os, sys
 try:
     from libpitlakq import w2_fortran
 except ImportError as error:
+    # Imported only now, because it could hide the problem.
+    import ctypes, os, sys
     from libpitlakq import _find_intel_runtime
     directory = _find_intel_runtime()
     print(error, directory, sorted(p.name for p in directory.glob("*.dll")))
@@ -55,13 +56,19 @@ except ImportError as error:
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows needs Intel's DLLs")
 def test_import_without_compiler_on_path():
     system = Path(os.environ["SYSTEMROOT"])
-    result = subprocess.run(
-        [sys.executable, "-c", IMPORT],
-        env=os.environ | {"PATH": f"{system / 'System32'};{system}"},
-        capture_output=True,
-        text=True,
-    )
-    assert result.returncode == 0, result.stdout + result.stderr
+    environment = os.environ | {"PATH": f"{system / 'System32'};{system}"}
+    # The import has failed on some machines only, so try it more than once.
+    results = [
+        subprocess.run(
+            [sys.executable, "-c", IMPORT],
+            env=environment,
+            capture_output=True,
+            text=True,
+        )
+        for _ in range(20)
+    ]
+    failed = [result for result in results if result.returncode]
+    assert not failed, f"{len(failed)} failed: {failed[0].stdout}{failed[0].stderr}"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="only Windows uses ifx")

@@ -36,6 +36,8 @@ tests:
       imports:
         - libpitlakq
         - libpitlakq.w2_fortran
+      # The conda package of intel-fortran-rt has no metadata for Python.
+      pip_check: ${{ not win }}
 
 about:
   homepage: https://github.com/hydrocomputing/libpitlakq
