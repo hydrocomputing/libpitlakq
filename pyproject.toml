@@ -39,16 +39,54 @@ pkg-config = "*"
 [tool.pixi.feature.compile.tasks.install]
 cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
 description = "Compile the Fortran code and install the package"
+default-environment = "test"
+
+# Trusted old version for the reference results
+[tool.pixi.feature.reference]
+channels = ["hydrocomputing"]
+platforms = ["linux-64"]
+
+[tool.pixi.feature.reference.dependencies]
+# The package does not declare the last two dependencies.
+libpitlakq = "==0.2.1"
+libgfortran5 = "*"
+numpy = "*"
+pip = "*"
+python = "3.12.*"
+
+[tool.pixi.feature.reference.tasks.make-reference]
+cmd = "python tests/make_reference.py"
+description = "Create the reference results with the trusted libpitlakq 0.2.1"
+depends-on = ["install-pitlakq"]
 
 # Tests
 [tool.pixi.feature.test.dependencies]
 pytest = ">=9.2,<10"
 pytest-cov = ">=7.1,<8"
+pytest-xdist = "*"
+
+# `pitlakq` itself is installed without its dependencies, because one of them is
+# libpitlakq, which must be the one from this repository.
+[tool.pixi.feature.model.dependencies]
+matplotlib-base = "*"
+netcdf4 = "*"
+openpyxl = "*"
+pandas = "*"
+pyro4 = "*"
+pyyaml = "*"
+scipy = "*"
+xlsxwriter = "*"
+zodb = "*"
+
+[tool.pixi.feature.model.tasks.install-pitlakq]
+cmd = "python -m pip install --no-deps pitlakq==1.7.8"
+description = "Install the PITLAKQ version that runs the reference models"
+default-environment = "test"
 
 [tool.pixi.feature.test.tasks.test]
-cmd = "pytest --cov --cov-report=term-missing"
+cmd = "pytest -n 2 -rs --cov --cov-report=term-missing"
 description = "Run the tests with branch coverage"
-depends-on = ["install"]
+depends-on = ["install", "install-pitlakq"]
 default-environment = "test"
 
 # Oldest and newest supported Python version, keep in line with `requires-python`
@@ -123,9 +161,10 @@ depends-on = ["tag-check"]
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
-test = { features = ["compile", "test"], solve-group = "default" }
-test-py311 = { features = ["compile", "test", "py311"], no-default-feature = true }
-test-py315 = { features = ["compile", "test", "py315"], no-default-feature = true }
+test = { features = ["compile", "model", "test"], solve-group = "default" }
+test-py311 = { features = ["compile", "model", "test", "py311"], no-default-feature = true }
+test-py315 = { features = ["compile", "model", "test", "py315"], no-default-feature = true }
+reference = { features = ["model", "reference"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 build = { features = ["build"], solve-group = "default" }

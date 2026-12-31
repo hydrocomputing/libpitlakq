@@ -1,0 +1,6 @@
+# Largest allowed absolute difference to the reference results. A variable without a
+# value cannot pass. Mike approves the values.
+
+[hydrodynamics]
+
+[water_quality]
