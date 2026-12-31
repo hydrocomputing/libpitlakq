@@ -1,0 +1,29 @@
+# Creates the reference results with the trusted libpitlakq 0.2.1 for Linux. Download
+# the artifact and commit its files to `tests/reference/results`.
+name: Reference results
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [reference-results]
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: reference
+      - run: pixi run --locked -e reference make-reference
+      - uses: actions/upload-artifact@v7
+        with:
+          name: reference-results
+          path: tests/reference/results
+          if-no-files-found: error

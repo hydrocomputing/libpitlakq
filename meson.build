@@ -41,6 +41,12 @@ if fc.get_id() == 'gcc'
     fortran_args += '-fallow-argument-mismatch'
 endif
 
+# On Windows, ifx exports upper-case names without an underscore.
+c_args = []
+if fc.get_id() == 'intel-llvm-cl'
+    c_args += ['-DNO_APPEND_FORTRAN', '-DUPPERCASE_FORTRAN']
+endif
+
 f2py_include = run_command(
     py, '-c', 'import numpy.f2py; print(numpy.f2py.get_include())',
     check: true,
@@ -64,7 +70,7 @@ py.extension_module(
     sources, wrappers, f2py_include / 'fortranobject.c',
     # Meson refuses `include_directories` for a path in the source tree, where Pixi
     # keeps its environments.
-    c_args: '-I' + f2py_include,
+    c_args: c_args + ['-I' + f2py_include],
     dependencies: numpy_dep,
     fortran_args: fortran_args,
     install: true,

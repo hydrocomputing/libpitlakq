@@ -9,7 +9,10 @@ authors = [
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["numpy"]
+dependencies = [
+    "numpy",
+    "intel-fortran-rt>=2026; sys_platform == 'win32'",
+]
 
 [build-system]
 requires = ["meson-python>=0.18", "numpy>=2"]
@@ -30,11 +33,17 @@ description = "Activate the pre-commit hook"
 # Compile and install into the environment that runs the tests
 [tool.pixi.feature.compile.dependencies]
 c-compiler = "*"
-fortran-compiler = "*"
 meson-python = ">=0.18"
 numpy = ">=2"
 pip = "*"
 pkg-config = "*"
+
+[tool.pixi.feature.compile.target.unix.dependencies]
+fortran-compiler = "*"
+
+[tool.pixi.feature.compile.target.win-64.dependencies]
+ifx_win-64 = ">=2026"
+intel-fortran-rt = ">=2026"
 
 [tool.pixi.feature.compile.tasks.install]
 cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
