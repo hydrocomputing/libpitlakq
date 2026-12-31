@@ -1,6 +1,6 @@
 """Compiled Fortran code of CE-QUAL-W2 for PITLAKQ"""
 
-import os
+import ctypes
 import sys
 from importlib.metadata import PackageNotFoundError, files, version
 from pathlib import Path
@@ -21,5 +21,8 @@ def _find_intel_runtime() -> Path:
 
 
 if sys.platform == "win32":
-    # Windows does not search the directories of other packages for DLLs.
-    os.add_dll_directory(str(_find_intel_runtime()))
+    # Windows does not search the directories of other packages for DLLs. It uses
+    # DLLs that are already loaded. `os.add_dll_directory` is not enough: with it,
+    # the import of `w2_fortran` fails now and then.
+    for _name in ("libmmd.dll", "svml_dispmd.dll", "libifcoremd.dll"):
+        ctypes.WinDLL(str(_find_intel_runtime() / _name))
