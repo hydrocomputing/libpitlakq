@@ -15,8 +15,12 @@ RESULTS = MODELS.parent / "results"
 
 RUN = """
 import sys
+from pitlakq.metamodel.configuration.getconfig import get_config
 from pitlakq.metamodel.running.run_pitlakq import run
-run(sys.argv[1])
+name, *phreeqc = sys.argv[1:]
+if phreeqc:
+    get_config(name).phreeqc_exe_original = phreeqc[0]
+run(name)
 """
 
 
@@ -24,8 +28,11 @@ class NoToleranceError(Exception):
     """A variable has no approved tolerance, so it can neither pass nor fail."""
 
 
-def run_model(name: str, work_dir: Path) -> Path:
-    """Run a reference model and return the path of its results."""
+def run_model(name: str, work_dir: Path, phreeqc: Path | None = None) -> Path:
+    """Run a reference model and return the path of its results.
+
+    PITLAKQ uses its own PHREEQC program unless `phreeqc` is given.
+    """
     package = Path(find_spec("pitlakq").origin).parent
     shutil.copytree(MODELS / name, work_dir / "models" / name)
     (work_dir / "RAM").mkdir()
@@ -39,7 +46,7 @@ def run_model(name: str, work_dir: Path) -> Path:
     (work_dir / ".pitlakq").write_text(config, encoding="utf-8")
     # PITLAKQ keeps its configuration in a global variable.
     result = subprocess.run(
-        [sys.executable, "-c", RUN, name],
+        [sys.executable, "-c", RUN, name, *([str(phreeqc)] if phreeqc else [])],
         cwd=work_dir,
         env=os.environ | {"PITLAKQHOME": str(work_dir), "PYTHONUTF8": "1"},
         stdout=subprocess.PIPE,

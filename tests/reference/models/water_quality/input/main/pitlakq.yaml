@@ -6,7 +6,7 @@ general:
     lake_time_step:
         value: .1
     number_of_gw_time_steps:
-        value: 12
+        value: 3
     dump_input:
         value: False
 lake:

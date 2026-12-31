@@ -87,6 +87,10 @@ scipy = "*"
 xlsxwriter = "*"
 zodb = "*"
 
+[tool.pixi.feature.model.target.win-64.dependencies]
+# PITLAKQ starts PHREEQC with it, but does not declare it.
+pywin32 = "*"
+
 [tool.pixi.feature.model.tasks.install-pitlakq]
 cmd = "python -m pip install --no-deps pitlakq==1.7.8"
 description = "Install the PITLAKQ version that runs the reference models"
