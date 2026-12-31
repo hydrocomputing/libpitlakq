@@ -65,8 +65,9 @@ python = "3.12.*"
 
 [tool.pixi.feature.reference.tasks.make-reference]
 cmd = "python tests/make_reference.py"
+env = { PYTHONPATH = "scripts" }
 description = "Create the reference results with the trusted libpitlakq 0.2.1"
-depends-on = ["install-pitlakq"]
+depends-on = ["install-pitlakq", "build-phreeqc"]
 
 # Tests
 [tool.pixi.feature.test.dependencies]
@@ -90,6 +91,24 @@ zodb = "*"
 [tool.pixi.feature.model.target.win-64.dependencies]
 # PITLAKQ starts PHREEQC with it, but does not declare it.
 pywin32 = "*"
+cmake = "*"
+cxx-compiler = "*"
+ninja = "*"
+
+[tool.pixi.feature.model.target.linux-64.dependencies]
+cmake = "*"
+cxx-compiler = "*"
+ninja = "*"
+
+[tool.pixi.feature.model.tasks.build-phreeqc]
+cmd = "python scripts/build_phreeqc.py"
+description = "Compile the PHREEQC version that all platforms use for the tests"
+default-environment = "test"
+
+# ARM Macs use the program in `resources`.
+[tool.pixi.feature.model.target.osx-arm64.tasks.build-phreeqc]
+cmd = "echo using resources/phreeqc"
+default-environment = "test"
 
 [tool.pixi.feature.model.tasks.install-pitlakq]
 cmd = "python -m pip install --no-deps pitlakq==1.7.8"
@@ -99,7 +118,7 @@ default-environment = "test"
 [tool.pixi.feature.test.tasks.test]
 cmd = "pytest -n 2 -rs --cov --cov-report=term-missing"
 description = "Run the tests with branch coverage"
-depends-on = ["install", "install-pitlakq"]
+depends-on = ["install", "install-pitlakq", "build-phreeqc"]
 default-environment = "test"
 
 # Oldest and newest supported Python version, keep in line with `requires-python`
@@ -184,6 +203,7 @@ build = { features = ["build"], solve-group = "default" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["scripts"]
 
 [tool.coverage.run]
 branch = true

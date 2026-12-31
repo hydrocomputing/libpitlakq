@@ -1,6 +1,7 @@
 """Run a reference model with PITLAKQ and compare its results."""
 
 import os
+import platform
 import shutil
 import subprocess
 import sys
@@ -9,29 +10,39 @@ from pathlib import Path
 
 import netCDF4
 import numpy as np
+from build_phreeqc import PROGRAM
 
 MODELS = Path(__file__).parent / "reference" / "models"
 RESULTS = MODELS.parent / "results"
+
+# Same version as `build_phreeqc.py`, so that ARM Macs do not need to compile it
+ARM_MAC_PHREEQC = Path(__file__).resolve().parents[1] / "resources" / "phreeqc"
 
 RUN = """
 import sys
 from pitlakq.metamodel.configuration.getconfig import get_config
 from pitlakq.metamodel.running.run_pitlakq import run
-name, *phreeqc = sys.argv[1:]
-if phreeqc:
-    get_config(name).phreeqc_exe_original = phreeqc[0]
+name, phreeqc = sys.argv[1:]
+get_config(name).phreeqc_exe_original = phreeqc
 run(name)
 """
+
+
+def find_phreeqc() -> Path:
+    """Return the PHREEQC program for this machine."""
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        return ARM_MAC_PHREEQC
+    return PROGRAM
 
 
 class NoToleranceError(Exception):
     """A variable has no approved tolerance, so it can neither pass nor fail."""
 
 
-def run_model(name: str, work_dir: Path, phreeqc: Path | None = None) -> Path:
+def run_model(name: str, work_dir: Path) -> Path:
     """Run a reference model and return the path of its results.
 
-    PITLAKQ uses its own PHREEQC program unless `phreeqc` is given.
+    All platforms use the same PHREEQC version, not the programs of PITLAKQ.
     """
     package = Path(find_spec("pitlakq").origin).parent
     shutil.copytree(MODELS / name, work_dir / "models" / name)
@@ -46,7 +57,7 @@ def run_model(name: str, work_dir: Path, phreeqc: Path | None = None) -> Path:
     (work_dir / ".pitlakq").write_text(config, encoding="utf-8")
     # PITLAKQ keeps its configuration in a global variable.
     result = subprocess.run(
-        [sys.executable, "-c", RUN, name, *([str(phreeqc)] if phreeqc else [])],
+        [sys.executable, "-c", RUN, name, str(find_phreeqc())],
         cwd=work_dir,
         env=os.environ | {"PITLAKQHOME": str(work_dir), "PYTHONUTF8": "1"},
         stdout=subprocess.PIPE,

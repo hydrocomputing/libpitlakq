@@ -21,6 +21,10 @@ jobs:
       - uses: prefix-dev/setup-pixi@v0.11.4
         with:
           environments: reference
+      - uses: actions/cache@v6
+        with:
+          path: build/phreeqc-3.8.6-17100
+          key: phreeqc-${{ runner.os }}-${{ hashFiles('scripts/build_phreeqc.py') }}
       - run: pixi run --locked -e reference make-reference
       - uses: actions/upload-artifact@v7
         with:
