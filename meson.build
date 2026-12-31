@@ -41,6 +41,12 @@ if fc.get_id() == 'gcc'
     # Without `-ffp-contract=off`, ARM rounds differently than x86-64, which changes
     # single water temperatures by up to 0.8 degrees.
     fortran_args += ['-fallow-argument-mismatch', '-ffp-contract=off']
+elif fc.get_id() == 'intel-llvm-cl'
+    # By default, ifx reorders calculations, which changes the results much more
+    # than a different platform does. Switching off FMA has no effect.
+    fortran_args += ['/fp:precise']
+elif fc.get_id() == 'intel-llvm'
+    fortran_args += ['-fp-model=precise']
 endif
 
 # On Windows, ifx exports upper-case names without an underscore.
