@@ -52,22 +52,26 @@ def install(name: str, options: list[str], target: Path) -> None:
         *(sys.executable, "-m", "pip", "install", str(ROOT), "--no-deps"),
         *("--no-build-isolation", "--target", str(target), f"-Cbuild-dir={build}"),
     ]
-    # A Meson option would replace the flags of the conda compiler.
-    flags = " ".join([os.environ.get("FFLAGS", ""), *options]).strip()
-    result = subprocess.run(
-        command,
-        cwd=ROOT,
-        env=os.environ | {"FFLAGS": flags},
-        capture_output=True,
-        text=True,
+    # Flags in FFLAGS got lost on Windows, so write them into the build file.
+    build_file = ROOT / "meson.build"
+    original = build_file.read_bytes()
+    empty = b"fortran_args = []"
+    assert original.count(empty) == 1
+    build_file.write_bytes(
+        original.replace(empty, f"fortran_args = {options}".encode())
     )
+    try:
+        result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    finally:
+        build_file.write_bytes(original)
     if result.returncode:
         sys.exit(f"{name}: {result.stdout[-6000:]}{result.stderr[-2000:]}")
     commands = json.loads((build / "compile_commands.json").read_text())
     used = next(c["command"] for c in commands if "kinetics.f90" in c["file"])
-    missing = [option for option in options if option[1:] not in used]
+    arguments = [argument.strip('"') for argument in used.split()]
+    missing = [option for option in options if option not in arguments]
     if missing:
-        print(f"RESULT {name}: options not found: {missing}", flush=True)
+        sys.exit(f"{name}: the compiler did not get {missing}: {used}")
     print(f"COMMAND {name}: {used[:1500]}", flush=True)
 
 
