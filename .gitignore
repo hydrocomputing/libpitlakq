@@ -11,3 +11,7 @@ conda-dist/
 
 # pixi.lock is the only lock file
 uv.lock
+
+# Compiled files
+build/
+*.mod

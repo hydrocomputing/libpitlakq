@@ -9,35 +9,36 @@ authors = [
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = []
+dependencies = ["numpy"]
 
 [build-system]
-requires = ["uv_build>=0.14.0,<0.15.0"]
-build-backend = "uv_build"
+requires = ["meson-python>=0.18", "numpy>=2"]
+build-backend = "mesonpy"
 
 [tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["osx-arm64", "linux-64", "win-64"]
-preview = ["pixi-build"]
 
 # Keep in line with `.python-version`.
 [tool.pixi.dependencies]
 python = "3.14.*"
 
-[tool.pixi.pypi-dependencies]
-libpitlakq = { path = ".", editable = true }
-
 [tool.pixi.tasks.setup]
 cmd = "git config core.hooksPath .githooks"
 description = "Activate the pre-commit hook"
 
-# Build conda package with Pixi
-[tool.pixi.package.build]
-backend = { name = "pixi-build-python", version = "0.*" }
+# Compile and install into the environment that runs the tests
+[tool.pixi.feature.compile.dependencies]
+c-compiler = "*"
+fortran-compiler = "*"
+meson-python = ">=0.18"
+numpy = ">=2"
+pip = "*"
+pkg-config = "*"
 
-# Without this, `project.dependencies` are missing from the conda package.
-[tool.pixi.package.build.config]
-ignore-pypi-mapping = false
+[tool.pixi.feature.compile.tasks.install]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
+description = "Compile the Fortran code and install the package"
 
 # Tests
 [tool.pixi.feature.test.dependencies]
@@ -47,20 +48,15 @@ pytest-cov = ">=7.1,<8"
 [tool.pixi.feature.test.tasks.test]
 cmd = "pytest --cov --cov-report=term-missing"
 description = "Run the tests with branch coverage"
+depends-on = ["install"]
 default-environment = "test"
 
 # Oldest and newest supported Python version, keep in line with `requires-python`
 [tool.pixi.feature.py311.dependencies]
 python = "3.11.*"
 
-[tool.pixi.feature.py311.pypi-dependencies]
-libpitlakq = { path = ".", editable = true }
-
 [tool.pixi.feature.py315.dependencies]
 python = "3.15.*"
-
-[tool.pixi.feature.py315.pypi-dependencies]
-libpitlakq = { path = ".", editable = true }
 
 # Linting
 [tool.pixi.feature.lint.dependencies]
@@ -127,9 +123,9 @@ depends-on = ["tag-check"]
 
 [tool.pixi.environments]
 default = { solve-group = "default" }
-test = { features = ["test"], solve-group = "default" }
-test-py311 = { features = ["test", "py311"], no-default-feature = true }
-test-py315 = { features = ["test", "py315"], no-default-feature = true }
+test = { features = ["compile", "test"], solve-group = "default" }
+test-py311 = { features = ["compile", "test", "py311"], no-default-feature = true }
+test-py315 = { features = ["compile", "test", "py315"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 build = { features = ["build"], solve-group = "default" }
