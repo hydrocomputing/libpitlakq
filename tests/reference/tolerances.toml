@@ -1,7 +1,18 @@
-# Largest allowed absolute differences to the reference results, for example
-# `t2 = { max = 1.0, mean = 0.01 }`. A variable without both values cannot pass.
-# Mike approves the values.
+# Largest allowed absolute differences to the reference results. A variable without
+# both values fails. Mike approved the values on 2026-12-31. They are about two to four
+# times the largest difference of all platforms, because the results depend slightly on
+# the processor. Do not raise a value only to make a failing test pass.
 
 [hydrodynamics]
+elws = { max = 2e-4, mean = 1e-5 }
+t2 = { max = 1.5, mean = 0.01 }
+rho = { max = 0.4, mean = 1.5e-3 }
 
 [water_quality]
+elws = { max = 1e-5, mean = 5e-6 }
+t2 = { max = 0.02, mean = 5e-5 }
+ph = { max = 5e-4, mean = 2e-6 }
+ca = { max = 2e-4, mean = 1.5e-6 }
+fe = { max = 1.5e-4, mean = 6e-7 }
+so4 = { max = 1e-3, mean = 6e-6 }
+dox = { max = 2e-3, mean = 6e-6 }
