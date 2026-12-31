@@ -66,9 +66,9 @@ def read_variables(path: Path) -> dict[str, np.ndarray]:
 
 
 def compare(
-    actual: Path, expected: Path, tolerances: dict[str, float]
-) -> dict[str, float]:
-    """Return the largest absolute difference of each expected variable."""
+    actual: Path, expected: Path, tolerances: dict[str, dict[str, float]]
+) -> dict[str, dict[str, float]]:
+    """Return the largest and the mean absolute difference of each expected variable."""
     found = read_variables(actual)
     differences = {}
     for name, values in read_variables(expected).items():
@@ -78,14 +78,25 @@ def compare(
             f"{name} has the shape {shape}, not {expected_shape}"
         )
         assert np.isfinite(found[name]).all(), f"{name} has invalid values"
-        differences[name] = float(np.abs(found[name] - values).max())
-    too_large = {
-        name: difference
-        for name, difference in differences.items()
-        if difference > tolerances.get(name, np.inf)
-    }
+        difference = np.abs(found[name] - values)
+        differences[name] = {
+            "max": float(difference.max()),
+            "mean": float(difference.mean()),
+        }
+    too_large = [
+        f"{name} {kind} {value:.3g}"
+        for name, kinds in differences.items()
+        for kind, value in kinds.items()
+        if value > tolerances.get(name, {}).get(kind, np.inf)
+    ]
     assert not too_large, f"differences above the tolerance: {too_large}"
-    if missing := {n: d for n, d in differences.items() if n not in tolerances}:
+    missing = [
+        f"{name} {kind} {value:.3g}"
+        for name, kinds in differences.items()
+        for kind, value in kinds.items()
+        if kind not in tolerances.get(name, {})
+    ]
+    if missing:
         raise NoToleranceError(f"no approved tolerance for the differences {missing}")
     return differences
 

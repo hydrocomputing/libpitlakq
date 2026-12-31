@@ -1,5 +1,6 @@
-# Largest allowed absolute difference to the reference results. A variable without a
-# value cannot pass. Mike approves the values.
+# Largest allowed absolute differences to the reference results, for example
+# `t2 = { max = 1.0, mean = 0.01 }`. A variable without both values cannot pass.
+# Mike approves the values.
 
 [hydrodynamics]
 
