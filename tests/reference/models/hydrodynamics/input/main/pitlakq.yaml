@@ -1,0 +1,18 @@
+general:
+    start: 
+        value: 01.01.1998
+    gw_start:
+        value: 01.01.1998
+    lake_time_step:
+        value: .1
+    number_of_gw_time_steps:
+        value: 12
+    dump_input:
+        value: False
+lake:
+    max_water_surface:
+        value: 200.0
+    deepest_segment:
+        value: 8
+
+ 

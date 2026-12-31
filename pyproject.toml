@@ -1,0 +1,301 @@
+[project]
+name = "libpitlakq"
+version = "0.3.0"
+description = "Compiled Fortran code of CE-QUAL-W2 for PITLAKQ"
+readme = "README.md"
+authors = [
+    { name = "Mike Müller", email = "mmueller@hydrocomputing.com" }
+]
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "intel-fortran-rt>=2026; sys_platform == 'win32'",
+]
+
+[build-system]
+requires = ["meson-python>=0.18", "numpy>=2"]
+build-backend = "mesonpy"
+
+# Intel Macs (osx-64) only build packages.
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "win-64"]
+
+# Keep in line with `.python-version`.
+[tool.pixi.dependencies]
+python = "3.14.*"
+# Otherwise Pixi takes it from PyPI because of `project.dependencies`.
+numpy = "*"
+
+[tool.pixi.tasks.setup]
+cmd = "git config core.hooksPath .githooks"
+description = "Activate the pre-commit hook"
+
+# Compile and install into the environment that runs the tests
+[tool.pixi.feature.compile.dependencies]
+c-compiler = "*"
+meson-python = ">=0.18"
+numpy = ">=2"
+pip = "*"
+pkg-config = "*"
+
+[tool.pixi.feature.compile.target.unix.dependencies]
+fortran-compiler = "*"
+
+[tool.pixi.feature.compile.target.win-64.dependencies]
+ifx_win-64 = ">=2026"
+intel-fortran-rt = ">=2026"
+
+[tool.pixi.feature.compile.tasks.install]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
+description = "Compile the Fortran code and install the package"
+default-environment = "test"
+
+# Comparison of the compilers. Both are installed, so the task selects ifx.
+[tool.pixi.feature.ifx]
+platforms = ["linux-64"]
+
+[tool.pixi.feature.ifx.dependencies]
+ifx_linux-64 = ">=2026"
+intel-fortran-rt = ">=2026"
+
+[tool.pixi.feature.ifx.tasks.install-ifx]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/ifx"
+env = { FC = "ifx" }
+description = "Compile the Fortran code with ifx on Linux and install the package"
+
+# Trusted old version for the reference results
+[tool.pixi.feature.reference]
+channels = ["hydrocomputing"]
+platforms = ["linux-64"]
+
+[tool.pixi.feature.reference.dependencies]
+# The package does not declare the last two dependencies.
+libpitlakq = "==0.2.1"
+libgfortran5 = "*"
+numpy = "*"
+pip = "*"
+python = "3.12.*"
+
+[tool.pixi.feature.reference.tasks.make-reference]
+cmd = "python tests/make_reference.py"
+env = { PYTHONPATH = "scripts" }
+description = "Create the reference results with the trusted libpitlakq 0.2.1"
+depends-on = ["install-pitlakq", "build-phreeqc"]
+
+# Tests
+[tool.pixi.feature.test]
+platforms = ["osx-arm64", "linux-64", "win-64"]
+
+[tool.pixi.feature.test.dependencies]
+pytest = ">=9.2,<10"
+pytest-cov = ">=7.1,<8"
+pytest-xdist = "*"
+
+# `pitlakq` itself is installed without its dependencies, because one of them is
+# libpitlakq, which must be the one from this repository.
+[tool.pixi.feature.model.dependencies]
+matplotlib-base = "*"
+netcdf4 = "*"
+openpyxl = "*"
+pandas = "*"
+pyro4 = "*"
+pyyaml = "*"
+scipy = "*"
+xlsxwriter = "*"
+zodb = "*"
+
+[tool.pixi.feature.model.target.win-64.dependencies]
+# PITLAKQ starts PHREEQC with it, but does not declare it.
+pywin32 = "*"
+cmake = "*"
+cxx-compiler = "*"
+ninja = "*"
+
+[tool.pixi.feature.model.target.linux-64.dependencies]
+cmake = "*"
+cxx-compiler = "*"
+ninja = "*"
+
+[tool.pixi.feature.model.tasks.build-phreeqc]
+cmd = "python scripts/build_phreeqc.py"
+description = "Compile the PHREEQC version that all platforms use for the tests"
+default-environment = "test"
+
+[tool.pixi.feature.model.tasks.install-pitlakq]
+cmd = "python -m pip install --no-deps pitlakq==1.7.8"
+description = "Install the PITLAKQ version that runs the reference models"
+default-environment = "test"
+
+[tool.pixi.feature.test.tasks.test]
+cmd = "pytest -n 2 -rs --cov --cov-report=term-missing"
+description = "Run the tests with branch coverage"
+depends-on = ["install", "install-pitlakq", "build-phreeqc"]
+default-environment = "test"
+
+[tool.pixi.feature.model.tasks.show-differences]
+cmd = "pytest -n 2 -rA tests/test_reference.py"
+description = "Show the differences of the installed package to the reference results"
+default-environment = "test"
+
+# Oldest and newest supported Python version, keep in line with `requires-python`
+[tool.pixi.feature.py311.dependencies]
+python = "3.11.*"
+
+[tool.pixi.feature.py315.dependencies]
+python = "3.15.*"
+
+# Linting
+[tool.pixi.feature.lint]
+platforms = ["osx-arm64", "linux-64", "win-64"]
+
+[tool.pixi.feature.lint.dependencies]
+ruff = ">=0.17.8,<0.18"
+
+[tool.pixi.feature.lint.tasks.lint]
+cmd = "ruff check && ruff format --check"
+description = "Check code and formatting with Ruff"
+
+[tool.pixi.feature.lint.tasks.format]
+cmd = "ruff check --fix --exit-zero && ruff format"
+description = "Fix and format the code with Ruff"
+
+[tool.pixi.feature.pylint]
+platforms = ["osx-arm64", "linux-64", "win-64"]
+
+[tool.pixi.feature.pylint.dependencies]
+pylint = ">=4.2,<5"
+
+[tool.pixi.feature.pylint.tasks.pylint]
+cmd = "pylint src"
+description = "Run the occasional checks that Ruff lacks"
+
+# Build and release
+[tool.pixi.feature.build]
+platforms = ["osx-arm64", "linux-64", "win-64"]
+
+[tool.pixi.feature.build.dependencies]
+gh = ">=2.108,<3"
+python = "3.14.*"
+rattler-build = ">=0.82"
+uv = ">=0.14.0,<0.15"
+
+[tool.pixi.feature.build.tasks.build-sdist]
+cmd = "uv build --sdist --out-dir dist/sdist"
+description = "Build the source archive"
+
+[tool.pixi.feature.build.tasks.check-packages]
+cmd = "python scripts/release.py check-packages dist"
+description = "Check that all packages in `dist` are complete"
+
+[tool.pixi.feature.build.tasks.release-check]
+cmd = "python scripts/release.py check"
+description = "Check that a release may start"
+
+[tool.pixi.feature.build.tasks.release]
+cmd = "python scripts/release.py release"
+description = "Download the packages from GitHub Actions, check, tag and upload them"
+
+[tool.pixi.feature.build.tasks.upload-pypi]
+cmd = "python scripts/release.py upload-pypi"
+description = "Repeat the upload to PyPI"
+
+[tool.pixi.feature.build.tasks.upload-conda]
+cmd = "python scripts/release.py upload-conda"
+description = "Repeat the upload to the conda channel"
+
+[tool.pixi.feature.build.tasks.github-release]
+cmd = "python scripts/release.py github-release"
+description = "Publish the release on GitHub with the notes from CHANGELOG.md"
+
+# Conda packages
+[tool.pixi.feature.conda.dependencies]
+rattler-build = ">=0.82"
+
+[tool.pixi.feature.conda.tasks.build-conda]
+cmd = "rattler-build build --recipe recipe/recipe.yaml --variant-config recipe/variants.yaml --experimental -c conda-forge --output-dir dist/conda"
+description = "Build the conda packages for this platform"
+
+# Wheels
+[tool.pixi.feature.wheels.dependencies]
+cibuildwheel = ">=4.4,<5"
+python = "3.14.*"
+
+# On Linux, the container of cibuildwheel has the compilers.
+[tool.pixi.feature.wheels.target.osx.dependencies]
+gfortran = "*"
+
+[tool.pixi.feature.wheels.target.win-64.dependencies]
+cxx-compiler = "*"
+ifx_win-64 = ">=2026"
+
+[tool.pixi.feature.wheels.tasks.build-wheels]
+cmd = "cibuildwheel --output-dir dist/wheels"
+description = "Build and test the wheels for this platform"
+
+# Without this, Windows wheels contain an import library (.lib).
+[tool.meson-python.args]
+install = ["--tags=runtime,python-runtime"]
+
+[tool.cibuildwheel]
+build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp315-*"]
+# The last pattern stands for Python without the GIL.
+skip = ["*-musllinux_*", "cp3??t-*"]
+archs = ["auto64"]
+manylinux-x86_64-image = "manylinux_2_28"
+# `pitlakq` without its dependencies, because one of them is libpitlakq from PyPI
+before-test = [
+    "pip install cmake ninja matplotlib netcdf4 openpyxl pandas pyro4 pyyaml scipy xlsxwriter zodb",
+    "pip install --no-deps pitlakq==1.7.8",
+    "python {project}/scripts/build_phreeqc.py",
+]
+test-requires = ["pytest", "pytest-xdist"]
+test-command = "pytest -n 2 -rs {project}/tests/test_import.py {project}/tests/test_reference.py"
+test-environment = { PYTHONUTF8 = "1" }
+
+[tool.cibuildwheel.macos.environment]
+MACOSX_DEPLOYMENT_TARGET = "11.0"
+
+[tool.cibuildwheel.windows]
+# The DLLs of Intel come with the package intel-fortran-rt.
+repair-wheel-command = "delvewheel repair --exclude libifcoremd.dll;libifportmd.dll;libmmd.dll;libircmd.dll;svml_dispmd.dll -w {dest_dir} {wheel}"
+before-build = "pip install delvewheel"
+before-test = [
+    "pip install cmake ninja matplotlib netcdf4 openpyxl pandas pyro4 pyyaml scipy xlsxwriter zodb pywin32",
+    "pip install --no-deps pitlakq==1.7.8",
+    "python {project}/scripts/build_phreeqc.py",
+]
+
+[tool.pixi.environments]
+wheels = { features = ["wheels"], no-default-feature = true }
+default = { solve-group = "default" }
+test = { features = ["compile", "model", "test"], solve-group = "default" }
+test-py311 = { features = ["compile", "model", "test", "py311"], no-default-feature = true }
+test-py315 = { features = ["compile", "model", "test", "py315"], no-default-feature = true }
+test-ifx = { features = ["compile", "model", "test", "ifx"], solve-group = "default" }
+reference = { features = ["model", "reference"], no-default-feature = true }
+lint = { features = ["lint"], no-default-feature = true }
+pylint = { features = ["pylint"], solve-group = "default" }
+# Building the source archive needs the compilers.
+build = { features = ["build", "compile"], no-default-feature = true }
+conda = { features = ["conda"], no-default-feature = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["scripts"]
+
+[tool.coverage.run]
+branch = true
+source_pkgs = ["libpitlakq"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "PTH", "ANN", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests*/**" = ["ANN"]
+
+[tool.pylint."messages control"]
+disable = ["all"]
+enable = ["duplicate-code", "cyclic-import", "no-member", "arguments-differ"]

@@ -1,0 +1,3 @@
+date            time  tributary_inflow
+01.01.1997     00:00      0.0
+01.01.2011     00:00      0.0

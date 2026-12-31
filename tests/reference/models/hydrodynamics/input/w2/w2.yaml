@@ -1,0 +1,105 @@
+general:
+    titel:
+        value: A simple PITLAKQ test model
+bounds:
+    number_of_segments:
+        value: 10
+    number_of_layers:
+        value: 52
+    number_of_constituents_segments:
+        value: 10
+    number_of_constituents_layers:
+        value: 52
+times:
+    start:
+        value: 01.01.1998
+    end:
+        value: 31.01.2009
+---
+!File
+    name: bath.nc
+    format: netcdf
+    group_name: bathymetry
+---
+bathymetry:
+    starting_water_level:
+        value: 195.0
+---
+branch_geometry:
+    branch_name:
+        value:
+            - test lake                         # no w2 variable
+    branch_upstream_segments:
+        value: 
+            - 2
+    branch_downstream_segments:
+        value: 
+            - 8
+
+        
+waterbody_coordinates:
+    latitude:
+        value: -33.21 # degrees                
+    longitude:
+        value: 116.093  # degrees
+    bottom_elevation:
+        value: 150.0
+        
+tributaries:
+    number_of_tributaries:
+        value: 1
+    tributary_names:
+        value:
+            - mytribname
+    tributary_segment:
+        value:
+            - 5
+
+ice_cover:
+    allow_ice_calculations:
+        value: False
+
+initial_conditions:
+    initial_temperature:
+        value: 10 # isothermal
+    temperature:
+        value: 10.0
+    ice_thickness:
+        value: 0.0
+  
+initial_concentrations:
+    tracer:
+        value: 10.0
+        
+---
+!File
+    name: meteorology.txt
+    format: columns_whitespace
+    group_name: meteorology
+
+
+---
+!File
+    name: precipitation.txt
+    format: columns_whitespace
+    group_name: precipitation
+
+
+---
+!File
+    name: precipitation_temperature.txt
+    format: columns_whitespace
+    group_name: precipitation_temperature
+
+
+---
+!File
+    name: precipitation_concentration.txt
+    format: columns_whitespace
+    group_name: precipitation_concentration
+
+
+
+
+
+

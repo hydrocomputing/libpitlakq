@@ -1,0 +1,151 @@
+constituent_computations:
+    constituent_computations:
+        value: 1
+    output_algal_limiting_growth_factor:
+        value: 1
+    shift_sediment_demand:
+        value: 1
+    kinetic_update_frequency:
+        value: 1
+---
+!File
+    name: activeconst.txt
+    format: columns_whitespace
+    group_name: active_constituents        
+---
+coliform:
+    q10_coefficient:
+        value: 1.04
+    decay_rate:
+        value: 1.1                          # day-1
+suspended_solids:
+    settling_rate:
+        value: 2.0                          # m/d
+algae:
+    growth_rate:
+        value: 1.1                          # d-1
+    mortality_rate:
+        value: 0.01                         # d-1
+    excretion_rate:
+        value: 0.01                         # d-1
+    dark_respiration_rate:
+        value: 0.02                         # d-1
+    settling_rate:
+        value: 0.14                         # d-1
+    saturation_intensity:
+        value: 75.0                         # W/m2 value 150?
+    mortality_to_detritus_fraction:
+        value: 0.8
+    lower_growth_temperature1:
+        value: 10                           # C
+    lower_max_growth_temperature2:
+        value: 30.0                         # C
+    upper_max_growth_temperature3:
+        value: 35.0                         # C
+    upper_growth_temperature4:
+        value: 40.0                         # C
+    growth_rate_fraction1:
+        value: 0.1
+    growth_rate_fraction2:
+        value: 0.99
+    growth_rate_fraction3:
+        value: 0.99
+    growth_rate_fraction4:
+        value: 0.1
+dissolved_organic_matter:
+    decay_rate:
+        value: 0.12 # 0.3                   # d-1
+    labile_to_refractory_decay_rate:
+        value: 0.001                        # d-1
+    max_refractory_decay_rate:
+        value: 0.001                        # d-1
+    lower_temperature_of_decay1:
+        value: 5.0                          # C
+    lower_temperature_max_of_decay2:
+        value: 30.0                         # C
+    fraction1:
+        value: 0.1
+    fraction2:
+        value: 0.99
+particulate_organic_matter:
+    decay_rate:
+        value: 0.06                         # d-1
+    settling_rate:
+        value: 0.35                         #m/d
+sediment:
+    decay_rate:
+        value: 0.06                         # d-1
+    oxygen_demand_fraction:
+        value: 0.9
+    carbon_dioxide_release_rate:
+        value: 0.1
+sediment_oxygen_demand:
+    sediment_oxygen_demand:
+        value:
+            0.0
+cbod:
+    decay_rate5:
+        value: 0.25                         # d-1
+    temperature_coefficient:
+        value: 1.047
+    ratio5_to_ultimate:
+        value: 1.85
+phosphorus:
+    sediment_release_rate:
+        value: 0.015                        # fraction of sod
+    partioning_coefficient_suspended_solids:
+        value: 1.2
+    algal_half_saturation_constant:
+        value: 0.009
+inorganic_carbon:
+    algal_half_saturation_constant:
+        value: 0.2
+ammonia:
+    sediment_release_rate:
+        value: 0.08                         # fraction of sod
+    decay_rate:
+        value: 0.12
+    algal_half_saturation_constant:
+        value: 0.014
+    lower_decay_temperature1:
+        value: 5.0
+    lower_max_decay_temperature2:
+        value: 20.0
+    fraction1:
+        value: 0.1
+    fraction2:
+        value: 0.99
+nitrate:
+    decay_rate:
+        value: 0.102
+    lower_decay_temperature1:
+        value: 5.0
+    lower_max_decay_temperature2:
+        value: 20.0
+    fraction1:
+        value: 0.1
+    fraction2: 
+        value: 0.99
+iron:
+    sediment_release_rate:
+        value: 0.5
+    settling_velocity:
+        value: 2.0
+stoichiometry:
+    ammonia_decay_equivalent:
+        value: 4.57
+    organic_mater_decay_equivalent:
+        value: 1.4892471014492754           # value 1.4
+    dark_respiration_equivalent:
+        value: 1.4892471014492754           # value 1.4
+    algal_growth_equivalent:
+        value: 1.4892471014492754           # value 1.4
+    organic_mater_phosphorous_equivalent:
+        value: 0.0094195174976559014        # value 0.011
+    organic_mater_nitrogen_equivalent:
+        value: 0.068153784545347054         # value 0.08
+    organic_mater_carbon_equivalent:
+        value: 0.38718882608223881          # value 0.45
+oxygen_limit:
+    limit:
+        value: 0.2

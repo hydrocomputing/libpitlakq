@@ -1,0 +1,49 @@
+# Calls the same Pixi tasks as local development. Releases stay local.
+# macOS has its own workflow.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: lint
+      - run: pixi lock --check
+      - run: pixi run --locked -e lint lint
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        environment: [test-py311, test-py315]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: ${{ matrix.environment }}
+      - uses: actions/cache@v6
+        with:
+          path: build/phreeqc-3.8.6-17100
+          key: phreeqc-${{ runner.os }}-${{ hashFiles('scripts/build_phreeqc.py') }}
+      - run: pixi run --locked -e ${{ matrix.environment }} test
