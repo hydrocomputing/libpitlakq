@@ -223,7 +223,8 @@ install = ["--tags=runtime,python-runtime"]
 
 [tool.cibuildwheel]
 build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*", "cp315-*"]
-skip = ["*-musllinux_*"]
+# The last pattern stands for Python without the GIL.
+skip = ["*-musllinux_*", "cp3??t-*"]
 archs = ["auto64"]
 manylinux-x86_64-image = "manylinux_2_28"
 # `pitlakq` without its dependencies, because one of them is libpitlakq from PyPI
