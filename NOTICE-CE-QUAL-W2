@@ -3,10 +3,16 @@ Origin of the Fortran code
 The Fortran code in `src/w2` is based on CE-QUAL-W2, a two-dimensional
 hydrodynamic and water quality model. CE-QUAL-W2 was developed by Thomas M. Cole
 and others at the Waterways Experiment Station of the U.S. Army Corps of
-Engineers in Vicksburg, Mississippi. The original code is in the public domain.
+Engineers in Vicksburg, Mississippi.
 
-The original code dates from 1999. Its exact version is not known. The header in
-`src/w2/shared_data.f90` names version 2.11 of January 1998.
+CE-QUAL-W2 is now available under the BSD 3-Clause License, with the same conditions and
+disclaimer as in the file `LICENSE`, at
+https://github.com/CE-QUAL-W2-ERDC/CE-QUAL-W2-ERDC/tree/main
+
+Copyright (c) 2026, Environmental Modeling Team, Environmental Laboratory, U.S. Army
+Engineer Research and Development Center (ERDC), U.S. Army Corps of Engineers
+
+The original code is version 2.11 of January 1998.
 
 Mike Müller, hydrocomputing, has modified the code for PITLAKQ. It is therefore
 not the original CE-QUAL-W2, and its results can differ. The modifications are

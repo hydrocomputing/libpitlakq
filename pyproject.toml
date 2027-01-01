@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Mike Müller", email = "mmueller@hydrocomputing.com" }
 ]
-license = "BSD-3-Clause AND LicenseRef-CE-QUAL-W2-Public-Domain"
+license = "BSD-3-Clause"
 license-files = ["LICENSE", "NOTICE-CE-QUAL-W2"]
 requires-python = ">=3.11"
 dependencies = [

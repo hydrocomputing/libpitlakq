@@ -2,8 +2,8 @@
 
 ## 0.3.1
 
-* The packages contain a notice about the origin of the Fortran code, and the license
-  information names the public domain code of CE-QUAL-W2. The compiled code is unchanged.
+* The packages contain a notice about the origin and the copyright of the Fortran code.
+  The compiled code is unchanged.
 
 ## 0.3.0
 
