@@ -13,7 +13,8 @@ macOS (ARM). Packages for Macs with an Intel processor may be missing in some ve
 
 ## License
 
-BSD-3-Clause, see `LICENSE`.
+BSD-3-Clause, see `LICENSE`. The origin of the Fortran code is described in
+`NOTICE-CE-QUAL-W2`.
 
 On Windows, the package needs the Intel Fortran runtime. It is installed from Intel's
 own package `intel-fortran-rt`, which has its own license.
