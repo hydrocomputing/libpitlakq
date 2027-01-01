@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+* The packages contain a notice about the origin of the Fortran code, and the license
+  information names the public domain code of CE-QUAL-W2. The compiled code is unchanged.
+
 ## 0.3.0
 
 * Packages for Python 3.11 to 3.15 on Linux, Windows, and macOS. Python 3.9 and 3.10

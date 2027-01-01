@@ -1,13 +1,13 @@
 [project]
 name = "libpitlakq"
-version = "0.3.0"
+version = "0.3.1"
 description = "Compiled Fortran code of CE-QUAL-W2 for PITLAKQ"
 readme = "README.md"
 authors = [
     { name = "Mike Müller", email = "mmueller@hydrocomputing.com" }
 ]
-license = "BSD-3-Clause"
-license-files = ["LICENSE"]
+license = "BSD-3-Clause AND LicenseRef-CE-QUAL-W2-Public-Domain"
+license-files = ["LICENSE", "NOTICE-CE-QUAL-W2"]
 requires-python = ">=3.11"
 dependencies = [
     "numpy",

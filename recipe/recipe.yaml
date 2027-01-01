@@ -42,5 +42,7 @@ tests:
 about:
   homepage: https://github.com/hydrocomputing/libpitlakq
   summary: Compiled Fortran code of CE-QUAL-W2 for PITLAKQ
-  license: BSD-3-Clause
-  license_file: LICENSE
+  license: BSD-3-Clause AND LicenseRef-CE-QUAL-W2-Public-Domain
+  license_file:
+    - LICENSE
+    - NOTICE-CE-QUAL-W2

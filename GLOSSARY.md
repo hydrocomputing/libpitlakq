@@ -20,6 +20,11 @@ _Avoid_: Upload, publish (for the whole release)
 The compiled Fortran code for one platform and one Python version.
 _Avoid_: Binary, artifact
 
+**conda-forge build**:
+The Fortran code of a **Release**, compiled by conda-forge instead of by this project. It
+appears after the **Release**, which is complete without it.
+_Avoid_: Build (without conda-forge)
+
 **Best-effort platform**:
 A platform whose missing **Build** never blocks a **Release**. Intel Mac is the
 only one.
