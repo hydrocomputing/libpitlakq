@@ -66,6 +66,47 @@ cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall 
 env = { FC = "ifx" }
 description = "Compile the Fortran code with ifx on Linux and install the package"
 
+# Experiment: comparison of the compilers on Windows
+[tool.pixi.feature.windows]
+platforms = ["win-64"]
+
+[tool.pixi.feature.windows.dependencies]
+c-compiler = "*"
+meson-python = ">=0.18"
+# The same versions for all compilers
+numpy = "2.6.0.*"
+pip = "*"
+pkg-config = "*"
+python = "3.14.*"
+
+[tool.pixi.feature.windows.tasks.install-windows]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
+description = "Compile the Fortran code with the compiler of this environment"
+
+[tool.pixi.feature.windows.tasks.compare-windows]
+cmd = "python tests/compare_windows.py"
+env = { PYTHONPATH = "scripts", PYTHONUTF8 = "1" }
+description = "Run the models and compare results and runtimes"
+
+[tool.pixi.feature.win-ifx.dependencies]
+ifx_win-64 = ">=2026"
+intel-fortran-rt = ">=2026"
+
+# The version that conda-forge is changing to
+[tool.pixi.feature.win-flang21.dependencies]
+flang_win-64 = "21.*"
+
+[tool.pixi.feature.win-flang23.dependencies]
+flang_win-64 = "23.*"
+
+[tool.pixi.feature.win-gfortran.dependencies]
+gfortran_win-64 = "15.*"
+
+# PHREEQC needs the compilers of Microsoft, which are in the same environment.
+[tool.pixi.feature.win-gfortran.tasks.install-windows]
+cmd = "python -m pip install . --no-deps --no-build-isolation --force-reinstall -Cbuild-dir=build/$PIXI_ENVIRONMENT_NAME"
+env = { CC = "x86_64-w64-mingw32-gcc", FC = "x86_64-w64-mingw32-gfortran" }
+
 # Trusted old version for the reference results
 [tool.pixi.feature.reference]
 channels = ["hydrocomputing"]
@@ -295,6 +336,10 @@ test-py315 = { features = ["compile", "model", "test", "py315"], no-default-feat
 test-ifx = { features = ["compile", "model", "test", "ifx"], solve-group = "default" }
 reference = { features = ["model", "reference"], no-default-feature = true }
 conda-forge = { features = ["model", "conda-forge"], no-default-feature = true }
+win-ifx = { features = ["win-ifx", "windows", "model"], no-default-feature = true }
+win-flang21 = { features = ["win-flang21", "windows", "model"], no-default-feature = true }
+win-flang23 = { features = ["win-flang23", "windows", "model"], no-default-feature = true }
+win-gfortran = { features = ["win-gfortran", "windows", "model"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 # Building the source archive needs the compilers.

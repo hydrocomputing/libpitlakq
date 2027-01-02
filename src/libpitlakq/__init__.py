@@ -20,7 +20,8 @@ def _find_intel_runtime() -> Path:
     return Path(sys.prefix, "Library", "bin")
 
 
-if sys.platform == "win32":
+# Only builds with ifx have this runtime.
+if sys.platform == "win32" and (_find_intel_runtime() / "libifcoremd.dll").exists():
     # Windows does not search the directories of other packages for DLLs. It uses
     # DLLs that are already loaded. `os.add_dll_directory` is not enough: with it,
     # the import of `w2_fortran` fails now and then.

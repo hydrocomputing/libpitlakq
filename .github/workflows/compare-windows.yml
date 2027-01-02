@@ -1,0 +1,77 @@
+# Experiment: compares flang with ifx and gfortran on Windows. All compilers run on the
+# same machine, because results and runtimes depend on the processor.
+name: Compare compilers on Windows
+
+on:
+  workflow_dispatch:
+  # GitHub only offers the manual start for workflows on `main`.
+  push:
+    branches: [experiment/flang-windows]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          environments: win-ifx win-flang21 win-flang23 win-gfortran
+      - uses: actions/cache@v6
+        with:
+          path: build/phreeqc-3.8.6-17100
+          key: phreeqc-${{ runner.os }}-${{ hashFiles('scripts/build_phreeqc.py') }}
+      - run: pixi run --locked -e win-ifx build-phreeqc
+      # A compiler that fails must not hide the results of the others.
+      - name: Compile
+        run: |
+          for compiler in ifx flang21 flang23 gfortran; do
+            echo "::group::$compiler"
+            if pixi run --locked -e win-$compiler install-windows &&
+                pixi run --locked -e win-$compiler install-pitlakq &&
+                pixi run --locked -e win-$compiler python -c "from libpitlakq import w2_fortran"; then
+              echo "$compiler" >> compiled.txt
+            else
+              echo "::error::$compiler failed"
+            fi
+            echo "::endgroup::"
+            grep -E 'compiler for the host|linker for the host' build/win-$compiler/meson-logs/meson-log.txt || true
+          done
+          cat compiled.txt
+      # Alternating, so that changes of the machine affect all compilers
+      - name: Run the models
+        run: |
+          for round in 1 2 3; do
+            for compiler in $(cat compiled.txt); do
+              pixi run --locked -e win-$compiler compare-windows run $compiler $round build/compare ||
+                echo "::error::$compiler failed in round $round"
+            done
+          done
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: |
+          pixi run --locked -e win-ifx compare-windows report build/compare > report.md
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: compare-windows
+          path: |
+            report.md
+            build/compare
+            build/win-*/meson-logs/meson-log.txt
+      - name: All compilers worked
+        if: ${{ !cancelled() }}
+        run: test "$(wc -l < compiled.txt)" -eq 4
