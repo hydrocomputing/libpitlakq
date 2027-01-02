@@ -29,6 +29,7 @@ GitHub Actions has these workflows:
 | Packages | by hand, and for pull requests that change the packaging | All packages of a release |
 | Reference results | by hand | New reference results |
 | Compare compilers | by hand | Differences to the reference results with gfortran and ifx on Linux |
+| Test conda-forge | by hand | The reference models with the packages that conda-forge has built |
 
 ## Reference models
 
@@ -51,6 +52,7 @@ Change the version in `requires-python` if needed, and add the new one to:
 * the test environments and `tool.cibuildwheel` in `pyproject.toml`
 * `recipe/variants.yaml`
 * `.github/workflows/ci.yml`, `macos.yml`, and `packages.yml`
+* `.github/workflows/conda-forge.yml`, once conda-forge builds for it
 * `PYTHONS` in `scripts/release.py` and `tests/test_release.py`
 
 ## Changes
@@ -89,6 +91,10 @@ pixi run build-conda
 pixi run -e conda rattler-build upload anaconda --owner hydrocomputing \
     --skip-existing dist/conda/osx-64/*.conda
 ```
+
+conda-forge builds its own packages after the release and only checks that they can be
+imported. When it has the new version, start the workflow "Test conda-forge" with this
+version. Rebuilds of the same version do not need it.
 
 An uploaded version cannot be replaced. Yank it and correct the mistake with a new
 version. Never move a tag.
