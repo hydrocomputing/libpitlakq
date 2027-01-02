@@ -57,6 +57,12 @@ if fc.get_id() == 'intel-llvm-cl'
     c_args += ['-DNO_APPEND_FORTRAN', '-DUPPERCASE_FORTRAN']
 endif
 
+# The linker of the C compiler does not find the runtime library of flang.
+link_args = {}
+if fc.get_id() == 'llvm-flang'
+    link_args += {'link_language': 'fortran'}
+endif
+
 f2py_include = run_command(
     py, '-c', 'import numpy.f2py; print(numpy.f2py.get_include())',
     check: true,
@@ -85,6 +91,7 @@ py.extension_module(
     fortran_args: fortran_args,
     install: true,
     subdir: 'libpitlakq',
+    kwargs: link_args,
 )
 
 py.install_sources('src/libpitlakq/__init__.py', subdir: 'libpitlakq')
