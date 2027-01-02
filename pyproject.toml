@@ -140,6 +140,24 @@ cmd = "pytest -n 2 -rA tests/test_reference.py"
 description = "Show the differences of the installed package to the reference results"
 default-environment = "test"
 
+# Reference models with the packages of conda-forge. The workflow adds libpitlakq, because
+# a version gets there only after its release.
+[tool.pixi.feature.conda-forge.dependencies]
+pip = "*"
+pytest = ">=9.2,<10"
+pytest-xdist = "*"
+python = "*"
+
+[tool.pixi.feature.conda-forge.target.osx-64.dependencies]
+cmake = "*"
+cxx-compiler = "*"
+ninja = "*"
+
+[tool.pixi.feature.conda-forge.tasks.test-conda-forge]
+cmd = "pytest -n 2 -rA tests/test_import.py tests/test_reference.py"
+description = "Run the reference models with the installed package"
+depends-on = ["install-pitlakq", "build-phreeqc"]
+
 # Oldest and newest supported Python version, keep in line with `requires-python`
 [tool.pixi.feature.py311.dependencies]
 python = "3.11.*"
@@ -276,6 +294,7 @@ test-py311 = { features = ["compile", "model", "test", "py311"], no-default-feat
 test-py315 = { features = ["compile", "model", "test", "py315"], no-default-feature = true }
 test-ifx = { features = ["compile", "model", "test", "ifx"], solve-group = "default" }
 reference = { features = ["model", "reference"], no-default-feature = true }
+conda-forge = { features = ["model", "conda-forge"], no-default-feature = true }
 lint = { features = ["lint"], no-default-feature = true }
 pylint = { features = ["pylint"], solve-group = "default" }
 # Building the source archive needs the compilers.

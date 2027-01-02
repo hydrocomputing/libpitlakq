@@ -1,0 +1,57 @@
+# Runs the reference models with the packages that conda-forge has built. Start it after
+# conda-forge has a new version. Rebuilds of the same version do not need it.
+name: Test conda-forge
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version on conda-forge, for example 0.3.1
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  models:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux-64, win-64, osx-arm64, osx-64]
+        # Oldest and newest version that conda-forge builds
+        python: ["3.11", "3.14"]
+        include:
+          - platform: linux-64
+            os: ubuntu-latest
+          - platform: win-64
+            os: windows-latest
+          - platform: osx-arm64
+            os: macos-latest
+          - platform: osx-64
+            os: macos-15-intel
+    name: ${{ matrix.platform }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    # GitHub does not always have an Intel Mac.
+    continue-on-error: ${{ matrix.platform == 'osx-64' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: prefix-dev/setup-pixi@v0.11.4
+        with:
+          run-install: false
+      - uses: actions/cache@v6
+        with:
+          path: build/phreeqc-3.8.6-17100
+          key: phreeqc-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build_phreeqc.py') }}
+      - name: Install libpitlakq from conda-forge
+        shell: bash
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          PYTHON: ${{ matrix.python }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          pixi add --feature conda-forge --platform "$PLATFORM" "python=$PYTHON.*" "libpitlakq==$VERSION"
+          pixi list -e conda-forge '^(libpitlakq|python|numpy|intel-fortran-rt)$'
+      - run: pixi run --locked -e conda-forge test-conda-forge
