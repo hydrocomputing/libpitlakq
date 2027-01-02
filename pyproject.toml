@@ -72,6 +72,9 @@ platforms = ["win-64"]
 
 [tool.pixi.feature.windows.dependencies]
 c-compiler = "*"
+# Meson 1.13 calls flang with options that it does not know:
+# https://github.com/mesonbuild/meson/issues/14741
+meson = "1.12.*"
 meson-python = ">=0.18"
 # The same versions for all compilers
 numpy = "2.6.0.*"
